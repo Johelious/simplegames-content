@@ -33,6 +33,8 @@ dev-push.sh         Try this folder on the phone before publishing
 3. Try it on the phone: `./dev-push.sh` (USB). When you're happy: `./dev-push.sh off`.
 4. Push to GitHub. Phones pick it up the next time the app opens. It appears on its `added` date, so you can schedule games ahead of time.
 
+**Game of the day:** on its `added` date, the first game in `catalog.json` with that date is shown as "New game of the day". Other remote games are listed at the end of "More games". On days with no new game, the app rotates through every game.
+
 **Changing a published game:** edit the files and **increase `rev`**. Phones only download a game again when its `rev` changes.
 
 **Built-in games:** an entry with just an `id` (for example `"odd-one-out"`) can change `name`, `rules`, `color`, `added` or `tags`, or hide the game with `"hidden": true`.
