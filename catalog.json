@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "pairs",
+      "script": "games/pairs.js",
+      "icon": "icons/pairs.png",
+      "rev": 1,
+      "emoji": "🃏",
+      "color": "#f97316",
+      "tags": ["shapes", "colors"],
+      "added": "2026-12-08",
+      "countdown": true,
+      "name": { "en": "Pairs", "es": "Parejas" },
+      "rules": {
+        "en": ["Tap two cards to flip them.", "Find all 8 matching pairs.", "Use as few moves as you can."],
+        "es": ["Toca dos cartas para darles la vuelta.", "Encuentra las 8 parejas.", "Usa los menos movimientos posibles."]
+      }
+    }
+  ]
+}
