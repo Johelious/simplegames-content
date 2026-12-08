@@ -5,7 +5,7 @@
       "id": "lights-off",
       "script": "games/lights-off.js",
       "icon": "icons/lights-off.png",
-      "rev": 1,
+      "rev": 2,
       "emoji": "💡",
       "color": "#d97706",
       "tags": [
@@ -20,13 +20,13 @@
       "rules": {
         "en": [
           "Tapping a cell flips it and its neighbours.",
-          "Turn every light off.",
-          "Use as few taps as you can."
+          "Turn every light off in as few taps as you can.",
+          "Made a mistake? Undo it. Stuck? Ask for a hint (+5s)."
         ],
         "es": [
           "Al tocar una casilla cambian ella y sus vecinas.",
-          "Apaga todas las luces.",
-          "Usa los menos toques posibles."
+          "Apaga todas las luces con los menos toques posibles.",
+          "¿Te equivocas? Deshaz. ¿Te atascas? Pide una pista (+5 s)."
         ]
       }
     },

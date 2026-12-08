@@ -4,15 +4,20 @@ game({
 
   start(ctx) {
     const N = 5;
-    const PRESSES = 5 + ctx.rng.int(3);          // 5..7 hidden taps build today's board, so it is always solvable
+    const PRESSES = 3 + ctx.rng.int(2);          // 3..4 hidden taps build today's board, so it is always solvable
+    const HINT_MS = 5000;
 
     // Build the puzzle by tapping random cells on a dark board
-    let start;
+    let start, hidden;
     do {
       start = new Array(N * N).fill(false);
-      const picks = ctx.rng.shuffle([...Array(N * N).keys()]).slice(0, PRESSES);
-      for (const i of picks) toggleAround(start, i);
-    } while (start.filter(x => x).length < 4);   // some tap sets cancel out; ask for a real puzzle
+      hidden = ctx.rng.shuffle([...Array(N * N).keys()]).slice(0, PRESSES);
+      for (const i of hidden) toggleAround(start, i);
+    } while (start.filter(x => x).length < 6);   // skip boards where the crosses cancel too much
+
+    // need[i] is true when cell i still has to be tapped (an odd number of times) to finish
+    const need = new Array(N * N).fill(false);
+    for (const i of hidden) need[i] = true;
 
     const hud = ctx.root.hud();
     const tapsEl = hud.pill(ctx.t('Taps', 'Toques'), '0', '');
@@ -20,9 +25,11 @@ game({
     const board = ctx.root.grid(N, 8);
     board.rise();
     const status = ctx.root.text(ctx.t('Can be solved in ' + PRESSES + ' taps', 'Se puede resolver en ' + PRESSES + ' toques'), 'status');
-    ctx.root.button(ctx.t('Start over', 'Empezar de nuevo'), restart, 'ghost');
+    ctx.root.button(ctx.t('Undo', 'Deshacer'), undo, 'ghost');
+    ctx.root.button(ctx.t('Hint (+5s)', 'Pista (+5 s)'), hint, 'ghost');
 
-    let lit = start.slice(), taps = 0, over = false;
+    let lit = start.slice(), taps = 0, hints = 0, over = false, hinted = -1;
+    const history = [];
 
     const cells = lit.map((_, i) => {
       const cell = board.div('cell');
@@ -46,16 +53,27 @@ game({
     }
 
     function paint() {
-      lit.forEach((on, i) => cells[i].style('bg', on ? ctx.accent : ctx.colors.surface2));
+      lit.forEach((on, i) => {
+        cells[i].style('bg', on ? ctx.accent : ctx.colors.surface2);
+        cells[i].style('border', i === hinted ? 5 : 0);
+        cells[i].style('borderColor', ctx.colors.ink);
+      });
+    }
+
+    function flip(i) {
+      toggleAround(lit, i);
+      need[i] = !need[i];
+      if (i === hinted) hinted = -1;
+      for (const j of neighbours(i)) cells[j].pop();
+      paint();
     }
 
     function tap(i) {
       if (over) return;
-      toggleAround(lit, i);
-      for (const j of neighbours(i)) cells[j].pop();
+      flip(i);
+      history.push(i);
       taps++;
       tapsEl.set(String(taps));
-      paint();
       const left = lit.filter(x => x).length;
       if (left === 0) {
         over = true;
@@ -66,23 +84,35 @@ game({
       }
     }
 
-    function restart() {
+    function undo() {
+      if (over || history.length === 0) { board.shake(); return; }
+      flip(history.pop());
+      status.set(ctx.t('Last tap undone', 'Último toque deshecho'));
+    }
+
+    function hint() {
       if (over) return;
-      lit = start.slice();
+      const todo = need.map((n, i) => n ? i : -1).filter(i => i >= 0);
+      if (todo.length === 0) return;
+      if (hinted < 0 || !need[hinted]) {
+        hinted = ctx.rng.pick(todo);
+        hints++;
+        ctx.addTime(HINT_MS);
+      }
       paint();
-      board.shake();
-      status.set(ctx.t('Back to the start (taps still count)', 'Vuelta al principio (los toques siguen contando)'));
+      cells[hinted].pop();
+      status.set(ctx.t('Tap the marked cell', 'Toca la casilla marcada'));
     }
 
     function end() {
       const ms = clock.stop();
-      const extra = taps - PRESSES;
-      const stars = extra <= 0 ? 5 : extra <= 3 ? 4 : extra <= 7 ? 3 : extra <= 12 ? 2 : 1;
+      const extra = taps - PRESSES + 2 * hints;
+      const stars = extra <= 0 ? 5 : extra <= 2 ? 4 : extra <= 5 ? 3 : extra <= 9 ? 2 : 1;
       ctx.finish({
         score: ctx.t(taps + ' taps', taps + ' toques'),
-        detail: ctx.fmtTime(ms),
+        detail: ctx.fmtTime(ms) + (hints ? ctx.t(' · ' + hints + ' hint' + (hints > 1 ? 's' : ''), ' · ' + hints + ' pista' + (hints > 1 ? 's' : '')) : ''),
         grid: '🟨'.repeat(stars) + '⬜'.repeat(5 - stars),
-        quality: 0.75 * ctx.lin(taps, PRESSES * 3 + 6, PRESSES) + 0.25 * ctx.lin(ms, 150000, 20000),
+        quality: 0.75 * ctx.lin(extra, 14, 0) + 0.25 * ctx.lin(ms, 120000, 15000),
       });
     }
   },
