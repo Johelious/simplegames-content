@@ -2,19 +2,62 @@
   "version": 1,
   "games": [
     {
+      "id": "lights-off",
+      "script": "games/lights-off.js",
+      "icon": "icons/lights-off.png",
+      "rev": 1,
+      "emoji": "💡",
+      "color": "#d97706",
+      "tags": [
+        "shapes"
+      ],
+      "added": "2026-12-08",
+      "countdown": true,
+      "name": {
+        "en": "Lights Off",
+        "es": "Apagón"
+      },
+      "rules": {
+        "en": [
+          "Tapping a cell flips it and its neighbours.",
+          "Turn every light off.",
+          "Use as few taps as you can."
+        ],
+        "es": [
+          "Al tocar una casilla cambian ella y sus vecinas.",
+          "Apaga todas las luces.",
+          "Usa los menos toques posibles."
+        ]
+      }
+    },
+    {
       "id": "pairs",
       "script": "games/pairs.js",
       "icon": "icons/pairs.png",
       "rev": 1,
       "emoji": "🃏",
       "color": "#f97316",
-      "tags": ["shapes", "colors"],
+      "tags": [
+        "shapes",
+        "colors"
+      ],
       "added": "2026-12-08",
       "countdown": true,
-      "name": { "en": "Pairs", "es": "Parejas" },
+      "name": {
+        "en": "Pairs",
+        "es": "Parejas"
+      },
       "rules": {
-        "en": ["Tap two cards to flip them.", "Find all 8 matching pairs.", "Use as few moves as you can."],
-        "es": ["Toca dos cartas para darles la vuelta.", "Encuentra las 8 parejas.", "Usa los menos movimientos posibles."]
+        "en": [
+          "Tap two cards to flip them.",
+          "Find all 8 matching pairs.",
+          "Use as few moves as you can."
+        ],
+        "es": [
+          "Toca dos cartas para darles la vuelta.",
+          "Encuentra las 8 parejas.",
+          "Usa los menos movimientos posibles."
+        ]
       }
     }
   ]
